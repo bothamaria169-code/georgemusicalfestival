@@ -16,8 +16,18 @@ const CHANNELS = [
 
 /* ──────────────────────────── Competition window ──────────────────────────── */
 
+/**
+ * FLY FOR TWO is closed. The whole front end hangs off comp_state(), so this one
+ * switch closes the entry form, USSD, the ACSA embed, link scoring and the
+ * announcement bar together. Set it to false to reopen on the saved dates.
+ */
+const COMP_CLOSED = true;
+
 function comp_state(): string
 {
+    if (COMP_CLOSED) {
+        return 'closed';
+    }
     $t = time();
     if ($t < strtotime((string) setting('comp_open_at'))) {
         return 'upcoming';

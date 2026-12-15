@@ -313,7 +313,7 @@ function setting_defaults(): array
         'ticket_note'       => 'Tickets at Computicket, Checkers and Shoprite',
         'event_lineup'      => "Oscar Mbo\nToss",
         'hero_video_url'    => '',
-        'announcement'      => 'FLY FOR TWO is back — win a getaway for two + R1,500 cash. Entries close 31 December 2026.',
+        'announcement'      => 'FLY FOR TWO has closed. Thank you to everyone who entered — the winners are announced here.',
         'contact_email'     => 'info@georgemusicalfestival.co.za',
         'contact_phone'     => '',
         'social_facebook'   => '',
@@ -324,7 +324,7 @@ function setting_defaults(): array
         // Competition
         'comp_name'         => 'FLY FOR TWO',
         'comp_open_at'      => '2026-09-24 00:00:00',
-        'comp_close_at'     => '2026-12-31 23:59:59',
+        'comp_close_at'     => '2026-12-15 23:59:59',
         'prize_headline'    => 'A Getaway for Two + R1,500 Cash',
         'travel_question'   => 'Have you flown before?',
         'travel_options'    => "No, I haven't flown yet\nOccasionally — once or twice a year\nFrequently — three or more times a year",
@@ -492,6 +492,29 @@ function apply_terms_close_date_once(): void
     save_setting('terms_close_2026_12', now());
 }
 
+/* ──────────────────────────── FLY FOR TWO closed (15 Dec 2026) ──────────────────────────── */
+
+/**
+ * Runs once per database: entries closed on 15 December 2026, so the saved close date and the
+ * announcement stop advertising a closing date that has not arrived. The front end is closed by
+ * COMP_CLOSED in includes/competition.php; this only keeps the stored copy honest.
+ */
+function apply_fly_closed_once(): void
+{
+    try {
+        if (q("SELECT 1 FROM settings WHERE skey = 'fly_closed_2026_12_15'")->fetchColumn()) {
+            return;
+        }
+    } catch (Throwable $e) {
+        return; // not installed yet
+    }
+    $d = setting_defaults();
+    foreach (['announcement', 'comp_close_at'] as $k) {
+        save_setting($k, (string) $d[$k]);
+    }
+    save_setting('fly_closed_2026_12_15', now());
+}
+
 /* ──────────────────────────── Website media ──────────────────────────── */
 
 function media_items(string $kind, int $limit = 0, bool $featuredFirst = true): array
@@ -615,3 +638,4 @@ apply_fly_december_close_once();
 apply_ticket_link_once();
 apply_terms_close_date_once();
 apply_remove_replies_inbox_once();
+apply_fly_closed_once();
