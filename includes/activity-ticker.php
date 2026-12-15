@@ -9,7 +9,7 @@ $activity = recent_activity(15);
       <?php if ($activity): foreach ([0, 1] as $copy): foreach ($activity as $a): ?>
         <span class="live-item is-<?= e($a['type']) ?>"><i class="fa-solid <?= $a['type'] === 'referral' ? 'fa-user-plus' : 'fa-plane-departure' ?>"></i><?= e($a['text']) ?></span>
       <?php endforeach; endforeach; else: ?>
-        <span class="live-item"><i class="fa-solid fa-plane-departure"></i>Be the first to enter FLY FOR TWO — new entries appear here live</span>
+        <span class="live-item"><i class="fa-solid fa-plane-departure"></i><?= comp_state() === 'closed' ? 'FLY FOR TWO has closed — thank you to everyone who entered' : 'Be the first to enter FLY FOR TWO — new entries appear here live' ?></span>
       <?php endif; ?>
     </div>
   </div>
