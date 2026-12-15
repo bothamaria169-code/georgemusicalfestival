@@ -37,6 +37,15 @@ require __DIR__ . '/includes/header.php';
   <div class="wrap win-hero-grid">
     <div class="win-hero-text">
       <span class="win-kicker"><i class="fa-solid fa-plane-up"></i> <?= e(setting('hero_kicker')) ?></span>
+      <?php if ($state === 'closed'): ?>
+      <h1 class="display huge">FLY FOR TWO has <span class="serif-i">closed.</span></h1>
+      <p class="lede">Thank you to everyone who entered. Entries and link opens closed on <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?>, and the winners are announced on the competition page.</p>
+      <p class="relaunch-close"><a href="<?= e(url('flyfortwo/terms')) ?>">T's &amp; C's apply</a></p>
+      <div class="cover-actions">
+        <a class="btn btn-orange btn-lg" href="<?= e(url('flyfortwo/')) ?>"><i class="fa-solid fa-trophy"></i> Competition page</a>
+        <?php if ($me): ?><a class="btn btn-ghost btn-lg" href="<?= e(url('flyfortwo/dashboard')) ?>">My dashboard</a><?php endif; ?>
+      </div>
+      <?php else: ?>
       <h1 class="display huge"><?= e(implode(' ', $headWords)) ?><?php if ($headAccent): ?> <span class="serif-i"><?= e($headAccent) ?>.</span><?php endif; ?></h1>
       <p class="relaunch-again">Entered before? Please enter again.</p>
       <p class="lede"><?= e(setting('hero_text')) ?></p>
@@ -45,6 +54,7 @@ require __DIR__ . '/includes/header.php';
         <a class="btn btn-orange btn-lg" href="#enter"><i class="fa-solid fa-ticket"></i> Enter now — it's free</a>
         <a class="btn btn-ghost btn-lg" href="<?= e(url('flyfortwo/how-to-enter')) ?>">How to enter</a>
       </div>
+      <?php endif; ?>
       <ul class="win-points">
         <li><i class="fa-solid fa-plane"></i> Return flights for two</li>
         <li><i class="fa-solid fa-hotel"></i> Accommodation</li>
@@ -72,7 +82,7 @@ require __DIR__ . '/includes/header.php';
       <img class="moyeni-logo reveal" src="<?= e(url('assets/img/brand/acsa-teal-lg.png')) ?>" width="900" height="439" alt="Airports Company South Africa" loading="lazy">
       <span class="kicker reveal" style="color:var(--orange-deep);margin-top:18px;">Meet Moyeni</span>
       <h2 class="display big reveal" style="margin-top:12px;color:var(--navy-2);">ACSA's mascot is flying <span class="serif-i" style="color:var(--orange-deep)">to George.</span></h2>
-      <p class="reveal" style="color:var(--text-muted);margin:14px 0 0;">Find Moyeni and the Airports Company South Africa team at the ACSA Experience at <?= e($eventName) ?> — and enter FLY FOR TWO now, before entries close.</p>
+      <p class="reveal" style="color:var(--text-muted);margin:14px 0 0;">Find Moyeni and the Airports Company South Africa team at the ACSA Experience at <?= e($eventName) ?><?= $state === 'closed' ? '.' : ' — and enter FLY FOR TWO now, before entries close.' ?></p>
       <div class="moyeni-photos reveal">
         <img src="<?= e(url('assets/img/acsa/moyeni-with-young-fan.jpg')) ?>" alt="A young fan with Moyeni at an ACSA stand" loading="lazy">
         <img src="<?= e(url('assets/img/acsa/moyeni-dancing.jpg')) ?>" alt="Moyeni dancing at an ACSA event" loading="lazy">
@@ -86,7 +96,7 @@ require __DIR__ . '/includes/header.php';
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
     <?php for ($i = 0; $i < 2; $i++): ?>
-      <span>FLY FOR TWO is back</span><span>Win a getaway for two</span><?php if ($lineup): ?><span>Live 12 December: <?= e(implode(', ', $lineup)) ?> + more</span><?php endif; ?><span>Enter free</span><span>Most link opens wins</span><span>Plus R1,500 cash</span><span>Entries close <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?></span><span><?= e($eventName) ?></span>
+      <?php if ($state === 'closed'): ?><span>FLY FOR TWO has closed</span><span>Thank you for entering</span><span>Winners announced here</span><?php if ($lineup): ?><span>Live 12 December: <?= e(implode(', ', $lineup)) ?> + more</span><?php endif; ?><span><?= e($eventName) ?></span><?php else: ?><span>FLY FOR TWO is back</span><span>Win a getaway for two</span><?php if ($lineup): ?><span>Live 12 December: <?= e(implode(', ', $lineup)) ?> + more</span><?php endif; ?><span>Enter free</span><span>Most link opens wins</span><span>Plus R1,500 cash</span><span>Entries close <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?></span><span><?= e($eventName) ?></span><?php endif; ?>
     <?php endfor; ?>
   </div>
 </div>
@@ -95,9 +105,15 @@ require __DIR__ . '/includes/header.php';
 <section class="section enter-section" id="enter">
   <div class="wrap enter-grid">
     <div class="enter-copy">
+      <?php if ($state === 'closed'): ?>
+      <span class="kicker reveal">FLY FOR TWO · Closed</span>
+      <h2 class="display big reveal" style="margin-top:18px;">Entries have <span class="serif-i text-orange">closed.</span></h2>
+      <p class="lede reveal" style="margin-top:18px;">Thank you to everyone who entered FLY FOR TWO. The leaderboard was frozen when entries closed, and the winners are announced here — the entrant whose link was opened by the most people wins the Grand Prize, and the runner-up the Second Prize.</p>
+      <?php else: ?>
       <span class="kicker reveal">FLY FOR TWO · Enter here</span>
       <h2 class="display big reveal" style="margin-top:18px;">Enter in under a <span class="serif-i text-orange">minute.</span></h2>
       <p class="lede reveal" style="margin-top:18px;">Fill in your details and tap the button in the email we send you. Then share your personal link: <strong>the person whose link is opened by the most people wins</strong>, and the runner-up wins the second prize.</p>
+      <?php endif; ?>
       <div class="ff-prize reveal" style="margin-top:26px;">
         <div class="ff-prize-label">What you win</div>
         <div class="ff-prize-title"><?= e(setting('prize_headline')) ?></div>

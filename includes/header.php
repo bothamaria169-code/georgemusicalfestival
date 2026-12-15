@@ -11,12 +11,13 @@ $extra_css        = $extra_css ?? [];
 $me               = current_entrant();
 $ticketUrl        = (string) setting('ticket_url');
 $announcement     = (string) setting('announcement');
+$compClosed       = comp_state() === 'closed';
 header('X-Frame-Options: SAMEORIGIN');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 $nav = [
     'home'    => ['index.php', 'Home'],
-    'howto'   => ['flyfortwo/how-to-enter', 'How to enter'],
+    'howto'   => ['flyfortwo/how-to-enter', $compClosed ? 'How it worked' : 'How to enter'],
     'event'   => ['index.php#event', 'The Event'],
     'lineup'  => ['index.php#lineup', 'Line-up'],
     'gallery' => ['gallery.php', 'Gallery'],
@@ -66,7 +67,7 @@ $enterHref = $nav_active === 'home' ? '#enter' : url('flyfortwo/');
       <img class="brand-acsa" src="<?= e(url('assets/img/brand/acsa-white.png')) ?>" alt="Airports Company South Africa" width="160" height="78">
     </a>
     <nav class="main-nav" id="mainNav" aria-label="Main">
-      <a href="<?= e(url('flyfortwo/')) ?>" class="nav-fly <?= $nav_active === 'fly' ? 'is-active' : '' ?>"><i class="fa-solid fa-plane-departure"></i> Win a trip</a>
+      <a href="<?= e(url('flyfortwo/')) ?>" class="nav-fly <?= $nav_active === 'fly' ? 'is-active' : '' ?>"><i class="fa-solid fa-<?= $compClosed ? 'trophy' : 'plane-departure' ?>"></i> <?= $compClosed ? 'FLY FOR TWO' : 'Win a trip' ?></a>
       <?php foreach ($nav as $key => [$href, $label]): ?>
         <a href="<?= e(preg_match('#^https?://#', $href) ? $href : url($href)) ?>" class="<?= $nav_active === $key ? 'is-active' : '' ?>"><?= e($label) ?></a>
       <?php endforeach; ?>
@@ -78,7 +79,11 @@ $enterHref = $nav_active === 'home' ? '#enter' : url('flyfortwo/');
       <a class="header-link" href="<?= e(url($me ? 'flyfortwo/dashboard' : 'flyfortwo/login')) ?>">
         <i class="fa-regular fa-user"></i><span><?= $me ? e(explode(' ', $me['full_name'])[0]) : 'Sign in' ?></span>
       </a>
-      <a class="btn btn-orange btn-sm" href="<?= e($enterHref) ?>"><i class="fa-solid fa-plane-departure"></i> Enter now</a>
+      <?php if ($compClosed): ?>
+        <a class="btn btn-orange btn-sm" href="<?= e(url('flyfortwo/')) ?>"><i class="fa-solid fa-trophy"></i> Winners</a>
+      <?php else: ?>
+        <a class="btn btn-orange btn-sm" href="<?= e($enterHref) ?>"><i class="fa-solid fa-plane-departure"></i> Enter now</a>
+      <?php endif; ?>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
     </div>
   </div>

@@ -49,6 +49,8 @@ $rankLabel = $rank === null ? '—' : ($rank === 1 ? 'Top 10' : ($rank <= 10 ? '
 $friends = q('SELECT full_name, town, status, created_at, verified_at FROM entrants WHERE referred_by = ? ORDER BY created_at DESC LIMIT 50', [$id])->fetchAll();
 $first   = explode(' ', $me['full_name'])[0];
 $prize   = (string) setting('prize_headline');
+// Entries are closed: link opens no longer score, so the share tools come off the dashboard.
+$closed  = comp_state() === 'closed';
 
 $scripts = [
     'WhatsApp status' => "✈️ I just entered FLY FOR TWO — you could win {$prize} with George Musical Festival × ACSA. Free to enter, takes a minute 👉 {$link}",
@@ -67,11 +69,19 @@ require __DIR__ . '/includes/header.php';
     <div>
       <span class="dash-status"><i class="fa-solid fa-circle-check"></i> Verified entrant · <?= e($me['ref_code']) ?></span>
       <h1 class="display huge" style="margin-top:18px;">Hey <?= e($first) ?>, <span class="serif-i">you're in.</span></h1>
+      <?php if ($closed): ?>
+      <p class="lede" style="margin:16px 0 0;max-width:620px;color:var(--text-light-muted);">Entries closed on <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?>. Your final score: <strong style="color:var(--text-light)"><?= $stats['clicks'] ?> link open<?= $stats['clicks'] === 1 ? '' : 's' ?></strong>. The board is frozen and checked for fair play before the winners are revealed — the entrant whose link was opened by the most people wins <?= e($prize) ?>, and the runner-up the second prize.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;">
+        <a class="btn btn-orange" href="<?= e(url('flyfortwo/')) ?>"><i class="fa-solid fa-trophy"></i> Competition page</a>
+        <a class="btn btn-ghost" href="<?= e(url('flyfortwo/logout')) ?>">Sign out</a>
+      </div>
+      <?php else: ?>
       <p class="lede" style="margin:16px 0 0;max-width:620px;color:var(--text-light-muted);">Your score: <strong style="color:var(--text-light)"><?= $stats['clicks'] ?> link open<?= $stats['clicks'] === 1 ? '' : 's' ?></strong>. The person whose link is opened by the most people wins <?= e($prize) ?>, and the runner-up wins the second prize. Keep sharing!</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;">
         <a class="btn btn-orange" href="https://wa.me/?text=<?= rawurlencode($scripts['WhatsApp status']) ?>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Share now</a>
         <a class="btn btn-ghost" href="<?= e(url('flyfortwo/logout')) ?>">Sign out</a>
       </div>
+      <?php endif; ?>
     </div>
     <figure class="dash-plane">
       <img src="<?= e(url('assets/img/acsa/plane-at-the-gate.jpg')) ?>" width="1800" height="1201" alt="A South African Airways plane at the gate, ready to board">
@@ -87,13 +97,14 @@ require __DIR__ . '/includes/header.php';
   <div class="wrap">
     <div class="stat-row" style="margin-bottom:22px;">
       <div class="stat is-accent"><small>Your score</small><strong><?= $stats['clicks'] ?></strong><span>people opened your link</span></div>
-      <div class="stat"><small>Leaderboard</small><strong><?= e($rankLabel) ?></strong><span><?= $rank === null ? 'share your link to get on the board' : ($rank === 1 ? 'the leader stays secret until draw day' : 'your current position') ?></span></div>
+      <div class="stat"><small>Leaderboard</small><strong><?= e($rankLabel) ?></strong><span><?= $rank === null ? ($closed ? 'no link opens recorded' : 'share your link to get on the board') : ($rank === 1 ? 'the leader stays secret until draw day' : ($closed ? 'your final position' : 'your current position')) ?></span></div>
       <div class="stat"><small>Friends entered</small><strong><?= $stats['verified'] ?></strong><span><?= $stats['pending'] ? $stats['pending'] . ' still verifying' : 'through your link' ?></span></div>
       <div class="stat"><small>Winner photo</small><strong><?= $me['photo'] ? '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i>' : '—' ?></strong><span><?= $me['photo'] ? 'ready for the reveal' : 'add one below' ?></span></div>
     </div>
 
     <div class="dash-grid">
       <div class="dash-stack">
+        <?php if (!$closed): ?>
         <!-- Share link -->
         <div class="panel">
           <h2>Your personal link</h2>
@@ -134,6 +145,8 @@ require __DIR__ . '/includes/header.php';
             </div>
           <?php endforeach; ?>
         </div>
+
+        <?php endif; ?>
 
         <!-- Winner photo -->
         <div class="panel" id="photo">

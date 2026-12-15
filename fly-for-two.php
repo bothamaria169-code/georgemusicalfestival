@@ -21,8 +21,12 @@ $winners  = q("SELECT d.title, d.prize_description, p.full_name, p.town
                JOIN entrants p ON p.id = r.selected_entrant_id
                WHERE d.status = 'published' ORDER BY d.scheduled_for")->fetchAll();
 
-$page_title       = setting('comp_name') . ' — Win ' . setting('prize_headline') . ' | GMF × ACSA';
-$meta_description = 'FLY FOR TWO is back. Entered before? Please enter again. Win a getaway for two + R1,500 cash — return flights, accommodation and ground transfers. Entries close ' . fmt_date(setting('comp_close_at'), 'j F Y') . '.';
+$page_title       = $state === 'closed'
+    ? setting('comp_name') . ' has closed — winners announced | GMF × ACSA'
+    : setting('comp_name') . ' — Win ' . setting('prize_headline') . ' | GMF × ACSA';
+$meta_description = $state === 'closed'
+    ? 'FLY FOR TWO has closed. Entries and link opens closed on ' . fmt_date(setting('comp_close_at'), 'j F Y') . '. Thank you to everyone who entered — the winners are announced here.'
+    : 'FLY FOR TWO is back. Entered before? Please enter again. Win a getaway for two + R1,500 cash — return flights, accommodation and ground transfers. Entries close ' . fmt_date(setting('comp_close_at'), 'j F Y') . '.';
 $og_image         = url('assets/img/competition/relaunch/relaunch-share-1080x1080-dec.jpg');
 $nav_active       = 'fly';
 $extra_css        = ['assets/css/comp.css'];
@@ -33,6 +37,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 
 <!-- ═══════════════ RELAUNCH BANNER ═══════════════ -->
+<?php if ($state !== 'closed'): ?>
 <section class="relaunch-banner">
   <a href="#entryCard" class="relaunch-banner-link">
     <picture>
@@ -42,6 +47,7 @@ require __DIR__ . '/includes/header.php';
   </a>
   <p class="relaunch-banner-small"><a href="<?= e(url('flyfortwo/terms')) ?>">T's &amp; C's apply.</a></p>
 </section>
+<?php endif; ?>
 
 <section class="ff-hero grain">
   <img class="ff-hero-bg" src="<?= e(url('assets/img/gallery/airport-terminal.jpg')) ?>" alt="" fetchpriority="high">
@@ -49,11 +55,17 @@ require __DIR__ . '/includes/header.php';
 
     <div class="ff-intro">
       <div class="ff-badge"><?= e(setting('hero_kicker')) ?></div>
+      <?php if ($state === 'closed'): ?>
+      <h1 class="display huge">FLY FOR TWO has <span class="serif-i">closed.</span></h1>
+      <p class="lede">Thank you to everyone who entered. Entries and link opens closed on <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?>. The leaderboard was frozen at that point and the winners are announced here.</p>
+      <p style="margin-top:18px;"><a class="text-link" href="<?= e(url('flyfortwo/terms')) ?>">T's &amp; C's <i class="fa-solid fa-arrow-right"></i></a></p>
+      <?php else: ?>
       <h1 class="display huge">FLY FOR TWO is <span class="serif-i">back.</span></h1>
       <p class="relaunch-again">Entered before? Please enter again.</p>
       <p class="lede"><?= e(setting('hero_text')) ?></p>
       <p class="relaunch-close">Entries close <strong><?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?></strong></p>
       <p style="margin-top:18px;"><a class="text-link" href="<?= e(url('flyfortwo/how-to-enter')) ?>">How to enter, step by step <i class="fa-solid fa-arrow-right"></i></a></p>
+      <?php endif; ?>
       <?php if ($referrer && (!$me || (int) $me['id'] !== (int) $referrer['id'])): ?>
         <p class="ff-invited"><i class="fa-solid fa-user-plus"></i> <?= e(short_name($referrer['full_name'])) ?> invited you to enter.</p>
       <?php endif; ?>
@@ -101,8 +113,8 @@ require __DIR__ . '/includes/header.php';
     <div>
       <span class="kicker reveal">Leaderboard</span>
       <h2 class="display big reveal" style="margin-top:18px;">The <span class="serif-i text-orange">leaderboard</span></h2>
-      <p class="muted reveal" style="margin-top:18px;max-width:440px;">Ranked by link opens — the number of different people who opened each entrant's personal link. <strong style="color:var(--text-light)">Entries close <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?> — the leader stays secret until the winners are revealed.</strong> <?= e(setting('referral_reward_text')) ?></p>
-      <?php if ($me): ?><a class="btn btn-orange reveal" style="margin-top:22px" href="<?= e(url('flyfortwo/dashboard')) ?>">Get my link</a><?php endif; ?>
+      <p class="muted reveal" style="margin-top:18px;max-width:440px;">Ranked by link opens — the number of different people who opened each entrant's personal link. <?php if ($state === 'closed'): ?><strong style="color:var(--text-light)">Entries closed <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?> and the board is final — the leader stays secret until the winners are revealed.</strong><?php else: ?><strong style="color:var(--text-light)">Entries close <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?> — the leader stays secret until the winners are revealed.</strong> <?= e(setting('referral_reward_text')) ?><?php endif; ?></p>
+      <?php if ($me && $state !== 'closed'): ?><a class="btn btn-orange reveal" style="margin-top:22px" href="<?= e(url('flyfortwo/dashboard')) ?>">Get my link</a><?php elseif ($me): ?><a class="btn btn-orange reveal" style="margin-top:22px" href="<?= e(url('flyfortwo/dashboard')) ?>">My dashboard</a><?php endif; ?>
     </div>
     <div class="reveal reveal-d2">
       <?php if ($leaders): ?>
@@ -135,9 +147,9 @@ require __DIR__ . '/includes/header.php';
     <div class="ff-faq reveal">
       <details open><summary>Who can enter?</summary><p>South African residents aged 18 and over. Entry is free. Full rules are in the <a href="<?= e(url('flyfortwo/terms')) ?>">competition terms</a>.</p></details>
       <details><summary>How many times can I enter?</summary><p>Once per phone number and email address. After that, your score grows each time a different person opens your personal link.</p></details>
-      <details><summary>I entered before. Do I need to enter again?</summary><p>Yes, please. FLY FOR TWO is back with a bigger prize, so enter again with your details and share your new personal link.</p></details>
+      <details><summary>I entered before. Do I need to enter again?</summary><p><?php if ($state === 'closed'): ?>Entries are closed, so no further entries can be taken. If you entered and confirmed your email during the competition, your entry and your score stand.<?php else: ?>Yes, please. FLY FOR TWO is back with a bigger prize, so enter again with your details and share your new personal link.<?php endif; ?></p></details>
       <details><summary>Why do I need a verification code?</summary><p>The code confirms that your email is real and that the entry is yours. Unconfirmed entries aren't on the leaderboard and can't win.</p></details>
-      <details><summary>When are the winners revealed?</summary><p>Entries and link opens count until <?= e(fmt_date(setting('comp_close_at'), 'j F Y, H:i')) ?>. The winners are revealed after entries close: 1st place wins <?= e(setting('prize_headline')) ?> and 2nd place wins the Second Prize.</p></details>
+      <details><summary>When are the winners revealed?</summary><p>Entries and link opens <?= $state === 'closed' ? 'counted until' : 'count until' ?> <?= e(fmt_date(setting('comp_close_at'), 'j F Y, H:i')) ?>.<?= $state === 'closed' ? ' Entries are now closed.' : '' ?> The winners are revealed after entries close: 1st place wins <?= e(setting('prize_headline')) ?> and 2nd place wins the Second Prize.</p></details>
       <details><summary>How is the winner chosen?</summary><p><?= e(setting('draw_reassurance')) ?></p></details>
       <details><summary>What happens to my information?</summary><p>Your details are used to run the competition and are owned by Airports Company South Africa. You'll only get marketing messages if you ticked the optional box. See the <a href="<?= e(url('flyfortwo/privacy')) ?>">privacy notice</a>.</p></details>
     </div>

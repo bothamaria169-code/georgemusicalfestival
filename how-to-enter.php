@@ -10,8 +10,12 @@ $cooldown  = (int) setting('otp_cooldown');
 $state     = comp_state();
 $enterUrl  = url('flyfortwo/');
 
-$page_title       = 'How to enter FLY FOR TWO — win a getaway for two + R1,500 cash';
-$meta_description = 'Four steps and about a minute: how to enter FLY FOR TWO, confirm your entry by email, climb the leaderboard by sharing your link, and how the winners are decided.';
+$page_title       = $state === 'closed'
+    ? 'How FLY FOR TWO worked — entries have closed'
+    : 'How to enter FLY FOR TWO — win a getaway for two + R1,500 cash';
+$meta_description = $state === 'closed'
+    ? 'FLY FOR TWO has closed. How entering worked, how entries were confirmed, how the leaderboard was scored, and how the winners are decided.'
+    : 'Four steps and about a minute: how to enter FLY FOR TWO, confirm your entry by email, climb the leaderboard by sharing your link, and how the winners are decided.';
 $og_image         = url('assets/img/competition/relaunch/relaunch-share-1080x1080-dec.jpg');
 $nav_active       = 'howto';
 $extra_css        = ['assets/css/comp.css'];
@@ -22,9 +26,14 @@ require __DIR__ . '/includes/header.php';
 <section class="win-hero grain">
   <div class="wrap win-hero-grid">
     <div class="win-hero-text">
-      <span class="win-kicker"><i class="fa-solid fa-circle-info"></i> FLY FOR TWO · How to enter</span>
+      <span class="win-kicker"><i class="fa-solid fa-circle-info"></i> FLY FOR TWO · <?= $state === 'closed' ? 'Entries have closed' : 'How to enter' ?></span>
+      <?php if ($state === 'closed'): ?>
+      <h1 class="display huge">Entries have <span class="serif-i">closed.</span></h1>
+      <p class="lede">FLY FOR TWO closed on <?= e(fmt_date(setting('comp_close_at'), 'j F Y')) ?>, so no new entries can be taken. Here is how it worked — from the form to the draw — and how the winners are decided.</p>
+      <?php else: ?>
       <h1 class="display huge">How to <span class="serif-i">enter.</span></h1>
       <p class="lede">Four steps, about a minute, and it's free. Here's exactly what happens — from the form to the draw.</p>
+      <?php endif; ?>
       <div class="cover-actions">
         <a class="btn btn-orange btn-lg" href="<?= e($enterUrl) ?>"><i class="fa-solid fa-plane-departure"></i> <?= $state === 'open' ? 'Enter now' : 'Go to the competition' ?></a>
         <a class="btn btn-ghost btn-lg" href="<?= e(url('flyfortwo/login')) ?>">Already entered? Sign in</a>
