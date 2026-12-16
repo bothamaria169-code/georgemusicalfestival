@@ -9,6 +9,15 @@ DirectoryIndex index.php
   # RewriteCond %{HTTPS} !=on
   # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # ─────────────────────── LANDING PAGE SHUT DOWN ───────────────────────
+  # /cellc, /cellc/ and /cellc/win/ serve the blank off page at the site root.
+  # The cellc.georgemusicalfestival.co.za subdomain lands on /cellc/win/, so it
+  # goes dark with them. Everything else under /cellc still works on purpose:
+  # admin, api, entrant dashboards, /r/CODE share links, terms, privacy and
+  # unsubscribe. To bring the landing page back, delete these two rules.
+  RewriteRule ^(index\.php|gallery\.php)?$ /off.html [L]
+  RewriteRule ^win/?$ /off.html [L]
+
   # /cellc and /cellc/ go straight to the competition: the festival pages live on the main site.
   RewriteRule ^(index\.php|gallery\.php)?$ win/ [R=302,L,QSA]
 
