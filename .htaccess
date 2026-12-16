@@ -25,14 +25,16 @@ DirectoryIndex index.php
   # Every public page serves /off.html. Still reachable on purpose:
   #   /admin        the admin panel (entrants, exports, the draw)
   #   /api          ACSA's reporting API and the entry API
-  #   /unsubscribe  POPIA: the opt-out links already sent out must keep working
+  #   /unsubscribe  POPIA: the opt-out links already sent out must keep working.
+  #                 The .php in that condition matters: /unsubscribe is rewritten to
+  #                 unsubscribe.php further down, which runs these rules a second time.
   #   /cellc        WIN A SAMSUNG, a separate campaign
   #   /assets /uploads   files the admin panel and its pages load
   #   /.well-known  AutoSSL certificate renewal
   # To bring the website back, delete this block. Nothing else was removed.
   RewriteCond %{REQUEST_URI} !^/off\.html$
   RewriteCond %{REQUEST_URI} !^/(admin|api|cellc|assets|uploads)(/|$)
-  RewriteCond %{REQUEST_URI} !^/unsubscribe/?$
+  RewriteCond %{REQUEST_URI} !^/unsubscribe(\.php)?/?$
   RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
   RewriteRule ^ /off.html [L]
 
