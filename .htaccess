@@ -1,4 +1,4 @@
-# GMF × ACSA — FLY FOR TWO
+# Shut down — see the SITE SHUT DOWN block below
 Options -Indexes
 DirectoryIndex index.php
 
@@ -20,6 +20,21 @@ DirectoryIndex index.php
   RewriteRule ^r/([A-Za-z0-9]{4,12})/?$ https://georgemusicalfestival.co.za/cellc/r/$1 [R=302,L]
   RewriteCond %{HTTP_HOST} ^cellc\.georgemusicalfestival\.co\.za$ [NC]
   RewriteRule ^ https://georgemusicalfestival.co.za/cellc/win/ [R=302,L,QSA]
+
+  # ─────────────────────────── SITE SHUT DOWN ───────────────────────────
+  # Every public page serves /off.html. Still reachable on purpose:
+  #   /admin        the admin panel (entrants, exports, the draw)
+  #   /api          ACSA's reporting API and the entry API
+  #   /unsubscribe  POPIA: the opt-out links already sent out must keep working
+  #   /cellc        WIN A SAMSUNG, a separate campaign
+  #   /assets /uploads   files the admin panel and its pages load
+  #   /.well-known  AutoSSL certificate renewal
+  # To bring the website back, delete this block. Nothing else was removed.
+  RewriteCond %{REQUEST_URI} !^/off\.html$
+  RewriteCond %{REQUEST_URI} !^/(admin|api|cellc|assets|uploads)(/|$)
+  RewriteCond %{REQUEST_URI} !^/unsubscribe/?$
+  RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
+  RewriteRule ^ /off.html [L]
 
   # While the festival website isn't launched, the main domain's home page (and gallery) show the
   # FLY FOR TWO competition page. The competitions, share links, restore, admin and API keep working.
